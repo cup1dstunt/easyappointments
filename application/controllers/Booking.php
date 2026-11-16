@@ -410,14 +410,13 @@ class Booking extends EA_Controller
                 }
                 
                 // Verify the hash matches the appointment being updated
-                $existing_appointments = $this->appointments_model->get([
-                    'id' => $appointment['id'],
-                    'hash' => $appointment_hash
-                ]);
-                
-                if (empty($existing_appointments)) {
+                $existing_appointment = $this->find_managed_appointment($appointment['id'], $appointment_hash);
+
+                if (!$existing_appointment) {
                     throw new RuntimeException('Invalid appointment hash or appointment not found.');
                 }
+
+                $managed_customer_id = (int) $existing_appointment['id_users_customer'];
             }
 
             // Validate required appointment fields
@@ -622,6 +621,60 @@ class Booking extends EA_Controller
         } catch (Throwable $e) {
             json_exception($e);
         }
+    }
+
+    /**
+     * Get the ID of the appointment being rescheduled, so that availability checks can ignore it.
+     *
+     * The ID is only returned in manage mode when the request also carries the matching appointment hash, otherwise
+     * anyone could exclude an arbitrary appointment and read its time slot from the availability responses.
+     *
+     * @return int|null
+     */
+    protected function get_managed_appointment_id(): ?int
+    {
+        $appointment_id = request('appointment_id');
+        $appointment_hash = request('appointment_hash');
+
+        if (
+            !filter_var(request('manage_mode'), FILTER_VALIDATE_BOOLEAN) ||
+            empty($appointment_id) ||
+            empty($appointment_hash)
+        ) {
+            return null;
+        }
+
+        return $this->find_managed_appointment($appointment_id, $appointment_hash) ? (int) $appointment_id : null;
+    }
+
+    /**
+     * Find an appointment by ID, only if the provided hash matches it.
+     *
+     * The hash must be a string: a JSON number would be compared numerically by MySQL and match any hash that starts
+     * with the same digits.
+     *
+     * @param mixed $appointment_id
+     * @param mixed $appointment_hash
+     *
+     * @return array|null
+     */
+    protected function find_managed_appointment(mixed $appointment_id, mixed $appointment_hash): ?array
+    {
+        if (
+            !is_numeric($appointment_id) ||
+            !is_string($appointment_hash) ||
+            !preg_match('/^[a-zA-Z0-9]+$/', $appointment_hash)
+        ) {
+            return null;
+        }
+
+        $appointments = $this->appointments_model->get(['id' => (int) $appointment_id]);
+
+        if (empty($appointments) || !hash_equals((string) $appointments[0]['hash'], $appointment_hash)) {
+            return null;
+        }
+
+        return $appointments[0];
     }
 
     /**
