@@ -623,6 +623,7 @@ $customer_address = trim((string) ($customer['address'] ?? ''));
                                         <br>
                                         <?php endif; ?>
 
+                                        <?php if (!empty($appointment_link)): ?>
                                         <table class="btn btn-primary" role="presentation" border="0" cellpadding="0" cellspacing="0">
                                             <tbody>
                                                 <tr>
@@ -642,6 +643,7 @@ $customer_address = trim((string) ($customer['address'] ?? ''));
                                                 </tr>
                                             </tbody>
                                         </table>
+                                        <?php endif; ?>
                                         
                                         
                                     </td>

@@ -51,6 +51,7 @@ $lang['appointment_link_title'] = 'Appointment Link';
 $lang['success'] = 'Success';
 $lang['appointment_added_to_your_plan'] = 'A new appointment has been added to your plan.';
 $lang['appointment_link_description'] = 'You can make changes by clicking the appointment link below.';
+$lang['appointment_provider_info'] = 'An appointment has been booked for you. You can add it directly to your calendar using the attached calendar file.';
 $lang['appointment_locked'] = 'Modification impossible!';
 $lang['appointment_locked_message'] = 'The appointment cannot be changed less than {$limit} hours in advance.';
 $lang['appointment_not_found'] = 'Appointment Not Found';
