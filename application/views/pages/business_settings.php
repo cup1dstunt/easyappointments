@@ -126,6 +126,46 @@
                             </div>
                         </div>
 
+                        <h5 class="mb-3 fw-light"><?= lang('teacher_overview_settings') ?></h5>
+
+                        <p class="form-text text-muted mb-3"><?= lang('teacher_overview_settings_hint') ?></p>
+
+                        <div class="form-check form-switch mb-3">
+                            <input id="teacher-overview-enabled" data-field="teacher_overview_enabled"
+                                   class="form-check-input" type="checkbox">
+                            <label class="form-check-label" for="teacher-overview-enabled">
+                                <?= lang('teacher_overview_enabled') ?>
+                            </label>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-sm-6">
+                                <label for="teacher-overview-days-before" class="form-label">
+                                    <?= lang('teacher_overview_days_before') ?>
+                                </label>
+                                <input id="teacher-overview-days-before" data-field="teacher_overview_days_before"
+                                       class="form-control" type="number" min="0" max="30">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="teacher-overview-time" class="form-label">
+                                    <?= lang('teacher_overview_time') ?>
+                                </label>
+                                <input id="teacher-overview-time" data-field="teacher_overview_time"
+                                       class="form-control" type="time">
+                            </div>
+                        </div>
+
+                        <div class="mb-5">
+                            <div class="input-group">
+                                <input id="teacher-overview-date" class="form-control" type="date">
+                                <button id="teacher-overview-send-now" type="button" class="btn btn-outline-primary">
+                                    <i class="fas fa-paper-plane me-2"></i>
+                                    <?= lang('teacher_overview_send_now') ?>
+                                </button>
+                            </div>
+                            <div class="form-text text-muted"><small><?= lang('teacher_overview_send_now_hint') ?></small></div>
+                        </div>
+
                         <div class="d-flex justify-content-start align-items-center mb-3">
                             <h5 class="mb-0 me-3 fw-light">
                                 <?= lang('appointment_status_options') ?>

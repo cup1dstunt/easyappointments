@@ -7,6 +7,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Added
 
+- LNU: Teacher overview email: after the booking deadline (default: the day before the consultation day at 12:00, configurable under Settings > Business logic) every provider with appointments gets one email listing their day. Sent by `console send_teacher_overviews` (the Docker image runs it every 5 minutes, `TEACHER_OVERVIEW_INTERVAL`), or manually per day with a button in the business settings
 - LNU: Confirmation email shows the provider's email address below the name (label "Lehrkraft" in German) and offers the `{provider_email}` template variable
 - Generic Docker Compose setup for any Docker host in `deploy/docker` (named volumes, `.env.example`, optional local build) with a German guide, including the `docker pull` "invalid reference format" pitfall
 - LNU: Provider "Meeting Link" (Users > Providers): taken over by new appointments, available as `{meeting_link}` in the email templates and added to the .ics location and the Google Calendar button; option to hide the appointment details in the confirmation email

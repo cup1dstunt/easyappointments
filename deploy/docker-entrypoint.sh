@@ -92,4 +92,17 @@ elif [ "$state" -eq 1 ]; then
     echo "easyappointments: database not reachable, skipping migrations" >&2
 fi
 
+# Teacher overview emails: after the booking deadline each teacher gets one mail with their day. The command is
+# idempotent, so a simple loop in the background is enough (no cron needed). Set TEACHER_OVERVIEW_INTERVAL=0 to
+# disable it, e.g. when scheduling `php index.php console send_teacher_overviews` externally.
+overview_interval="${TEACHER_OVERVIEW_INTERVAL:-300}"
+if [ "$overview_interval" -gt 0 ] 2>/dev/null; then
+    (
+        while sleep "$overview_interval"; do
+            # Quiet on purpose: before the web installer ran there is no database yet. Errors end up in the app log.
+            su -s /bin/sh www-data -c "cd /var/www/html && php index.php console send_teacher_overviews" >/dev/null 2>&1 || true
+        done
+    ) &
+fi
+
 exec docker-php-entrypoint "$@"

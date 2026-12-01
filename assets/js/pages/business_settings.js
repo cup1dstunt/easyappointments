@@ -183,6 +183,24 @@ App.Pages.BusinessSettings = (function () {
         $saveSettings.on('click', onSaveSettingsClick);
 
         $applyGlobalWorkingPlan.on('click', onApplyGlobalWorkingPlan);
+
+        $('#teacher-overview-send-now').on('click', () => {
+            const date = $('#teacher-overview-date').val();
+
+            if (!date) {
+                App.Layouts.Backend.displayNotification(lang('teacher_overview_pick_date'));
+                return;
+            }
+
+            App.Http.BusinessSettings.sendTeacherOverviews(date).done((result) => {
+                App.Layouts.Backend.displayNotification(
+                    lang('teacher_overview_send_result')
+                        .replace('%1$d', result.sent)
+                        .replace('%2$d', result.skipped)
+                        .replace('%3$d', result.failed),
+                );
+            });
+        });
     }
 
     document.addEventListener('DOMContentLoaded', initialize);
