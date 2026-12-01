@@ -49,6 +49,12 @@ Benutzer, Passwort) und den Absender eintragen und mit **Test-E-Mail senden**
 prüfen. Die Werte liegen in der Datenbank, eine Änderung an der Compose-Datei ist
 nicht nötig.
 
+## Terminübersicht-Mail an Lehrkräfte
+
+Nach Ablauf der Buchungsdeadline schickt das Tool jeder Lehrkraft mit Terminen eine Mail mit der Übersicht ihres Sprechtags. Standard: am Tag vor dem Sprechtag um 12:00 Uhr (änderbar unter *Einstellungen > Geschäftslogik > Terminübersicht für Lehrkräfte*). Dort gibt es auch den Button „Übersichtsmails jetzt senden“ für einen gewählten Sprechtag.
+
+Der Container prüft alle 5 Minuten, ob eine Deadline abgelaufen ist (kein Cron nötig; jede Lehrkraft bekommt die Mail pro Tag nur einmal). Das Intervall lässt sich mit der Umgebungsvariable `TEACHER_OVERVIEW_INTERVAL` (Sekunden) ändern, `0` schaltet den Hintergrundlauf aus. Manuell: `php index.php console send_teacher_overviews`. Die Uhrzeit richtet sich nach der Zeitzone der Lehrkraft, setze `TZ` wie oben.
+
 ## Reverse Proxy
 
 Hinter Nginx Proxy Manager, SWAG oder Traefik den Proxy auf

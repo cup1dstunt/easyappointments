@@ -124,6 +124,35 @@ class Business_settings extends EA_Controller
     }
 
     /**
+     * LNU: Send the teacher overview emails of one consultation day right now (admin fallback for the
+     * automatic mail), ignoring the deadline. Providers that already got it are skipped.
+     */
+    public function send_teacher_overviews(): void
+    {
+        try {
+            method('post');
+
+            if (cannot('edit', PRIV_SYSTEM_SETTINGS)) {
+                throw new RuntimeException('You do not have the required permissions for this task.');
+            }
+
+            check('date', 'string');
+
+            $date = request('date');
+
+            if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !strtotime($date)) {
+                throw new InvalidArgumentException('Invalid date.');
+            }
+
+            $this->load->library('teacher_overview');
+
+            json_response($this->teacher_overview->run(null, $date));
+        } catch (Throwable $e) {
+            json_exception($e);
+        }
+    }
+
+    /**
      * Apply global working plan to all providers.
      */
     public function apply_global_working_plan(): void

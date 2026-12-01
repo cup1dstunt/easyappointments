@@ -261,6 +261,40 @@ class Email_messages
     }
 
     /**
+     * Send the day overview to a provider (teacher) once the booking deadline has passed.
+     *
+     * LNU: Teacher overview email. Informational only: no calendar file and no links, the teacher can neither
+     * change nor cancel appointments.
+     *
+     * @param array $provider Provider data.
+     * @param string $date Appointment day (Y-m-d).
+     * @param array $entries List of ['appointment' => ..., 'service' => ..., 'customer' => ...] sorted by time.
+     * @param string $recipient_email Recipient email address.
+     *
+     * @throws Exception
+     */
+    public function send_teacher_overview(array $provider, string $date, array $entries, string $recipient_email): void
+    {
+        $formatted_date = format_date($date);
+
+        $subject = sprintf(lang('teacher_overview_subject'), $formatted_date);
+
+        $html = $this->CI->load->view(
+            'emails/teacher_overview_email',
+            [
+                'subject' => $subject,
+                'provider' => $provider,
+                'formatted_date' => $formatted_date,
+                'entries' => $entries,
+                'settings' => ['company_name' => setting('company_name')],
+            ],
+            true,
+        );
+
+        $this->get_php_mailer($recipient_email, $subject, $html)->send();
+    }
+
+    /**
      * Send the account recovery details.
      *
      * @param string $password New password.

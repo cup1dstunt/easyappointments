@@ -14,6 +14,18 @@ $config['whats_new_compare_url'] =
 
 $config['whats_new'] = [
     [
+        'id' => '2026-12-01',
+        'date' => '2026-12-01',
+        'entries' => [
+            'en' => [
+                'Teacher overview email: after the booking deadline (default: the day before at 12:00, configurable in the business settings) every teacher with appointments gets an email with the overview of their consultation day.',
+            ],
+            'de' => [
+                'Terminübersicht für Lehrkräfte: Nach Ablauf der Buchungsdeadline (Standard: Vortag 12:00 Uhr, in der Geschäftslogik änderbar) bekommt jede Lehrkraft mit Terminen eine Mail mit der Übersicht ihres Sprechtags.',
+            ],
+        ],
+    ],
+    [
         'id' => '2026-11-03',
         'date' => '2026-11-03',
         'entries' => [
