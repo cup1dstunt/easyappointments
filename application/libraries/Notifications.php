@@ -70,6 +70,9 @@ class Notifications
 
             $ics_stream = $this->CI->ics_file->get_stream($appointment, $service, $provider, $customer);
 
+            // LNU: The provider (teacher) only gets a read-only calendar entry that can be added directly.
+            $provider_ics_stream = $this->CI->ics_file->get_stream($appointment, $service, $provider, $customer, true);
+
             // Notify customer.
             $send_customer =
                 !empty($customer['email']) && filter_var(setting('customer_notifications'), FILTER_VALIDATE_BOOLEAN);
@@ -111,7 +114,8 @@ class Notifications
                 config(['language' => $provider['language']]);
                 $this->CI->lang->load('translations');
                 $subject = $manage_mode ? lang('appointment_details_changed') : lang('appointment_added_to_your_plan');
-                $message = $manage_mode ? '' : lang('appointment_link_description');
+                // LNU: Providers (teachers) can neither change nor cancel appointments, so no appointment link.
+                $message = $manage_mode ? '' : lang('appointment_provider_info');
 
                 // LNU: Reply-To Customer for Provider Email - lets the provider reply directly to the customer.
                 $reply_to_customer = filter_var(
@@ -128,9 +132,9 @@ class Notifications
                         $settings,
                         $subject,
                         $message,
-                        $provider_link,
+                        '',
                         $provider['email'],
-                        $ics_stream,
+                        $provider_ics_stream,
                         $provider['timezone'],
                         $reply_to_customer,
                     );

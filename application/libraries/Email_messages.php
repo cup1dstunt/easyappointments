@@ -151,7 +151,14 @@ class Email_messages
 
         $php_mailer = $this->get_php_mailer($recipient_email, $subject, $html, $reply_to_email, $reply_to_name);
 
-        $php_mailer->addStringAttachment($ics_stream, 'invitation.ics', PHPMailer::ENCODING_BASE64, 'text/calendar');
+        // LNU: Announce the iTIP method (e.g. PUBLISH for providers) in the MIME type, as calendar clients expect.
+        $ics_type = 'text/calendar';
+
+        if (preg_match('/^METHOD:([A-Z]+)/m', $ics_stream, $ics_method)) {
+            $ics_type .= '; method=' . $ics_method[1];
+        }
+
+        $php_mailer->addStringAttachment($ics_stream, 'invitation.ics', PHPMailer::ENCODING_BASE64, $ics_type);
 
         $php_mailer->send();
     }
