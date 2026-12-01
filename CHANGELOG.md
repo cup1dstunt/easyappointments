@@ -8,6 +8,7 @@ developers to maintain and readjust their custom modifications on the main proje
 ### Added
 
 - LNU: Backend page "Tagesübersicht" (`/day_overview`): printable overview of all appointments of one day, grouped by teacher (time, company, contact, service, notes), with date and teacher filter and an option to print one teacher per page
+- LNU: Teacher overview email: after the booking deadline (default: the day before the consultation day at 12:00, configurable under Settings > Business logic) every provider with appointments gets one email listing their day. Sent by `console send_teacher_overviews` (the Docker image runs it every 5 minutes, `TEACHER_OVERVIEW_INTERVAL`), or manually per day with a button in the business settings
 - LNU: Booking email to the provider (teacher) no longer offers changing or cancelling: the calendar file is sent as a read-only `METHOD:PUBLISH` entry (no organizer/attendees), so IServ and other clients can add it directly instead of showing a greyed-out "Accept"; the email has no "Reschedule / Cancel" link and a new text. Cancellation emails to the provider carry a `METHOD:CANCEL` calendar file that removes the entry again. Admin, secretary and customer emails are unchanged
 - LNU: Confirmation email shows the provider's email address below the name (label "Lehrkraft" in German) and offers the `{provider_email}` template variable
 - Generic Docker Compose setup for any Docker host in `deploy/docker` (named volumes, `.env.example`, optional local build) with a German guide, including the `docker pull` "invalid reference format" pitfall
@@ -57,6 +58,9 @@ developers to maintain and readjust their custom modifications on the main proje
 - If the current user has not available services or providers to be displayed in the public booking page, then show an info message instead of the booking page
 
 ### Fixed
+
+- Security: updated `guzzlehttp/guzzle`, `guzzlehttp/psr7` and `phpseclib/phpseclib` (and their dependencies) to fix the advisories reported by `composer audit`
+- Security: backported upstream (Easy!Appointments develop) security fixes: authorization on customer/appointment/provider/user endpoints (incl. GHSA-wq27-j2pc-gvh4, GHSA-h5pc-xw83-f5q4), no credentials in the settings and user APIs, escaping and color/URL validation, links rooted at the configured base URL, CORS deny by default and a content security policy, SameSite cookies, POST-only settings saves and schema migration, current password required for account changes, CalDAV SSRF guard, constant-time appointment hash comparison, and ending other sessions on password change
 
 - LNU: "What's new" window no longer reappears on every page load or menu change; the release counts as seen as soon as it is shown (stored per user in the settings)
 - Release builds now ship only the Google Calendar service instead of every Google API service, keeping the download size small

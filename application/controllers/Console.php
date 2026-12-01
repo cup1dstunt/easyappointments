@@ -194,6 +194,28 @@ class Console extends EA_Controller
     }
 
     /**
+     * Send the teacher overview emails whose booking deadline has passed.
+     *
+     * LNU: Teacher overview email. Safe to run often (every provider/day is only mailed once), so schedule it
+     * every few minutes, e.g. with cron.
+     *
+     * Usage:
+     *
+     * php index.php console send_teacher_overviews
+     */
+    public function send_teacher_overviews(): void
+    {
+        $this->load->library('teacher_overview');
+
+        $result = $this->teacher_overview->run();
+
+        response(
+            sprintf('Teacher overviews: %d sent, %d skipped, %d failed', $result['sent'], $result['skipped'], $result['failed']) .
+                PHP_EOL,
+        );
+    }
+
+    /**
      * Show help information about the console capabilities.
      *
      * Use this method to see the available commands.
@@ -223,6 +245,7 @@ class Console extends EA_Controller
             '⇾ php index.php console install',
             '⇾ php index.php console backup',
             '⇾ php index.php console sync',
+            '⇾ php index.php console send_teacher_overviews    (sends due teacher overview emails; run every few minutes)',
             '⇾ php index.php console cleanup    (cleans sessions, logs, cache, and customer data)',
             '',
             '',

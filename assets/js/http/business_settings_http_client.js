@@ -51,8 +51,22 @@ App.Http.BusinessSettings = (function () {
         return $.post(url, data);
     }
 
+    /**
+     * LNU: Send the teacher overview emails of a consultation day right now.
+     *
+     * @param {String} date Y-m-d
+     *
+     * @return {Object}
+     */
+    function sendTeacherOverviews(date) {
+        const url = App.Utils.Url.siteUrl('business_settings/send_teacher_overviews');
+
+        return $.post(url, {csrf_token: vars('csrf_token'), date});
+    }
+
     return {
         save,
         applyGlobalWorkingPlan,
+        sendTeacherOverviews,
     };
 })();

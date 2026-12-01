@@ -28,9 +28,6 @@ use Sabre\VObject\Reader;
  */
 class Caldav_sync
 {
-    // Toggle SSRF host validation here (enabled by default).
-    protected bool $enable_ssrf_check = true;
-
     /**
      * @var EA_Controller|CI_Controller
      */
@@ -447,12 +444,13 @@ class Caldav_sync
             throw new InvalidArgumentException('Invalid CalDAV URL provided.');
         }
 
-        // Local Docker CalDAV host explicitly allowed even when SSRF checks are enabled.
-        if ($scheme === 'http' && strtolower($host) === 'baikal') {
-            return;
-        }
+        // Hosts listed in the CALDAV_ALLOWED_HOSTS constant of the root config.php are trusted as they are, so that
+        // installations with a CalDAV server on the local network can still reach it.
+        $allowed_hosts = defined('CALDAV_ALLOWED_HOSTS')
+            ? array_filter(array_map('trim', explode(',', strtolower(CALDAV_ALLOWED_HOSTS))))
+            : [];
 
-        if (!$this->enable_ssrf_check) {
+        if (in_array(strtolower($host), $allowed_hosts, true)) {
             return;
         }
 
@@ -518,9 +516,17 @@ class Caldav_sync
     public function test_connection(string $caldav_url, string $caldav_username, string $caldav_password): void
     {
         try {
-            // Fetch some events to see if the connection is valid
             $client = $this->get_http_client($caldav_url, $caldav_username, $caldav_password);
 
+            // A PROPFIND on the provided URL is the only request that always requires the read
+            // privilege on that exact resource, which makes it the reliable credential check.
+            // Calendar queries (REPORT) are answered with an empty multistatus by some servers
+            // (e.g. SabreDAV/Baikal) when the URL points to a parent collection, even if the
+            // credentials are wrong - the authentication error would then only surface later,
+            // during the synchronization.
+            $this->assert_caldav_calendar_collection($client);
+
+            // Fetch some events to see if the calendar queries work as expected as well.
             $start_date_time = date('Y-m-d 00:00:00');
             $end_date_time = date('Y-m-d 23:59:59');
 
@@ -528,6 +534,36 @@ class Caldav_sync
         } catch (GuzzleException $e) {
             $this->handle_guzzle_exception($e, 'Failed to test CalDAV connection');
             throw $e;
+        }
+    }
+
+    /**
+     * Make sure the client base URL points to a CalDAV calendar collection.
+     *
+     * @throws GuzzleException If there's an issue with the HTTP request (401 for invalid credentials).
+     * @throws InvalidArgumentException If the URL is not a calendar collection.
+     */
+    private function assert_caldav_calendar_collection(Client $client): void
+    {
+        $response = $client->request('PROPFIND', '', [
+            'headers' => [
+                'Content-Type' => 'application/xml',
+                'Depth' => '0',
+            ],
+            'body' => '<d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype /></d:prop></d:propfind>',
+        ]);
+
+        $body = (string) $response->getBody();
+
+        // Match the CalDAV namespace URI instead of a prefix, as servers are free to pick any.
+        $is_calendar =
+            preg_match('/<([a-zA-Z0-9_.-]+:)?calendar\s*\/?>/', $body) &&
+            str_contains($body, 'urn:ietf:params:xml:ns:caldav');
+
+        if (!$is_calendar) {
+            throw new InvalidArgumentException(
+                'The provided URL is not a CalDAV calendar, please use the URL of a specific calendar.',
+            );
         }
     }
 

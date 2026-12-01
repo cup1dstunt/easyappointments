@@ -401,6 +401,24 @@ class Booking extends EA_Controller
             $customer = $post_data['customer'] ?? [];
             $manage_mode = filter_var($post_data['manage_mode'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
+            // Security: Verify hash when updating an existing appointment
+            if ($manage_mode && !empty($appointment['id'])) {
+                $appointment_hash = $post_data['appointment_hash'] ?? '';
+                
+                if (empty($appointment_hash)) {
+                    throw new RuntimeException('Appointment hash is required for updates.');
+                }
+                
+                // Verify the hash matches the appointment being updated
+                $existing_appointment = $this->find_managed_appointment($appointment['id'], $appointment_hash);
+
+                if (!$existing_appointment) {
+                    throw new RuntimeException('Invalid appointment hash or appointment not found.');
+                }
+
+                $managed_customer_id = (int) $existing_appointment['id_users_customer'];
+            }
+
             // Validate required appointment fields
             if (empty($appointment) || !is_array($appointment)) {
                 throw new InvalidArgumentException('Invalid appointment data.');
@@ -421,6 +439,11 @@ class Booking extends EA_Controller
 
             // Sanitize appointment fields - only allow expected fields
             $appointment = array_intersect_key($appointment, array_flip($this->allowed_appointment_fields));
+
+            // Security: Remove appointment ID if not in manage mode to prevent IDOR attacks
+            if (!$manage_mode && isset($appointment['id'])) {
+                unset($appointment['id']);
+            }
 
             if (!array_key_exists('address', $customer)) {
                 $customer['address'] = '';
@@ -443,7 +466,7 @@ class Booking extends EA_Controller
             }
 
             // Check appointment availability before registering it to the database.
-            $appointment['id_users_provider'] = $this->check_datetime_availability();
+            $appointment['id_users_provider'] = $this->check_datetime_availability($appointment);
 
             if (!$appointment['id_users_provider']) {
                 throw new RuntimeException(lang('requested_hour_is_unavailable'));
@@ -476,7 +499,14 @@ class Booking extends EA_Controller
                     // Validate traditional CAPTCHA
                     $captcha_phrase = session('captcha_phrase');
 
-                    if (strtoupper($captcha_phrase) !== strtoupper($captcha)) {
+                    // A phrase is valid for a single attempt, so that one solved image cannot be replayed
+                    $this->session->unset_userdata('captcha_phrase');
+
+                    if (
+                        empty($captcha_phrase) ||
+                        empty($captcha) ||
+                        strtoupper($captcha_phrase) !== strtoupper($captcha)
+                    ) {
                         json_response([
                             'captcha_verification' => false,
                         ]);
@@ -594,6 +624,60 @@ class Booking extends EA_Controller
     }
 
     /**
+     * Get the ID of the appointment being rescheduled, so that availability checks can ignore it.
+     *
+     * The ID is only returned in manage mode when the request also carries the matching appointment hash, otherwise
+     * anyone could exclude an arbitrary appointment and read its time slot from the availability responses.
+     *
+     * @return int|null
+     */
+    protected function get_managed_appointment_id(): ?int
+    {
+        $appointment_id = request('appointment_id');
+        $appointment_hash = request('appointment_hash');
+
+        if (
+            !filter_var(request('manage_mode'), FILTER_VALIDATE_BOOLEAN) ||
+            empty($appointment_id) ||
+            empty($appointment_hash)
+        ) {
+            return null;
+        }
+
+        return $this->find_managed_appointment($appointment_id, $appointment_hash) ? (int) $appointment_id : null;
+    }
+
+    /**
+     * Find an appointment by ID, only if the provided hash matches it.
+     *
+     * The hash must be a string: a JSON number would be compared numerically by MySQL and match any hash that starts
+     * with the same digits.
+     *
+     * @param mixed $appointment_id
+     * @param mixed $appointment_hash
+     *
+     * @return array|null
+     */
+    protected function find_managed_appointment(mixed $appointment_id, mixed $appointment_hash): ?array
+    {
+        if (
+            !is_numeric($appointment_id) ||
+            !is_string($appointment_hash) ||
+            !preg_match('/^[a-zA-Z0-9]+$/', $appointment_hash)
+        ) {
+            return null;
+        }
+
+        $appointments = $this->appointments_model->get(['id' => (int) $appointment_id]);
+
+        if (empty($appointments) || !hash_equals((string) $appointments[0]['hash'], $appointment_hash)) {
+            return null;
+        }
+
+        return $appointments[0];
+    }
+
+    /**
      * Check whether the provider is still available in the selected appointment date.
      *
      * It is possible that two or more customers select the same appointment date and time concurrently. The app won't
@@ -603,16 +687,14 @@ class Booking extends EA_Controller
      * Use this method just before the customer confirms the appointment registration. If the selected date was reserved
      * in the meanwhile, the customer must be prompted to select another time.
      *
+     * @param array $appointment Sanitized appointment data, its ID is only kept for a verified manage mode request.
+     *
      * @return int|null Returns the ID of the provider that is available for the appointment.
      *
      * @throws Exception
      */
-    protected function check_datetime_availability(): ?int
+    protected function check_datetime_availability(array $appointment): ?int
     {
-        $post_data = request('post_data');
-
-        $appointment = $post_data['appointment'];
-
         $appointment_start = new DateTime($appointment['start_datetime']);
 
         $date = $appointment_start->format('Y-m-d');

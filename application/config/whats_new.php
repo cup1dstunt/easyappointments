@@ -19,9 +19,11 @@ $config['whats_new'] = [
         'entries' => [
             'en' => [
                 'New "Day overview" page in the menu: a printable overview of all appointments of one day, grouped by teacher.',
+                'Teacher overview email: after the booking deadline (default: the day before at 12:00, configurable in the business settings) every teacher with appointments gets an email with the overview of their consultation day.',
             ],
             'de' => [
                 'Neue Seite „Tagesübersicht“ im Menü: druckfähige Übersicht aller Termine eines Tages, gruppiert nach Lehrkraft.',
+                'Terminübersicht für Lehrkräfte: Nach Ablauf der Buchungsdeadline (Standard: Vortag 12:00 Uhr, in der Geschäftslogik änderbar) bekommt jede Lehrkraft mit Terminen eine Mail mit der Übersicht ihres Sprechtags.',
             ],
         ],
     ],
