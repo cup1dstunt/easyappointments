@@ -174,6 +174,7 @@ class Email_messages
      * @param string $recipient_email Recipient email address.
      * @param string|null $reason Removal reason.
      * @param string|null $timezone Custom timezone.
+     * @param string|null $ics_stream LNU: Optional cancellation ICS file (METHOD:CANCEL) to attach.
      *
      * @throws DateInvalidTimeZoneException
      * @throws DateMalformedStringException
@@ -188,6 +189,7 @@ class Email_messages
         string $recipient_email,
         ?string $reason = null,
         ?string $timezone = null,
+        ?string $ics_stream = null,
     ): void {
         $appointment_timezone = new DateTimeZone($provider['timezone']);
 
@@ -245,6 +247,15 @@ class Email_messages
         $subject = $rendered['subject'];
 
         $php_mailer = $this->get_php_mailer($recipient_email, $subject, $html);
+
+        if ($ics_stream) {
+            $php_mailer->addStringAttachment(
+                $ics_stream,
+                'cancellation.ics',
+                PHPMailer::ENCODING_BASE64,
+                'text/calendar; method=CANCEL',
+            );
+        }
 
         $php_mailer->send();
     }

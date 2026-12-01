@@ -206,6 +206,26 @@ class Ics_file
     }
 
     /**
+     * LNU: Get a cancellation file (METHOD:CANCEL) for a removed appointment of a provider (teacher), so the entry that
+     * was added to their calendar from the booking email is removed again.
+     *
+     * It uses the same UID as the booking file and a higher SEQUENCE, as RFC 5546 requires for a cancellation.
+     *
+     * @throws CalendarEventException
+     * @throws Exception
+     */
+    public function get_cancel_stream(array $appointment, array $service, array $provider, array $customer): string
+    {
+        $stream = $this->get_stream($appointment, $service, $provider, $customer, true);
+
+        $stream = str_replace(['METHOD:PUBLISH', 'STATUS:CONFIRMED'], ['METHOD:CANCEL', 'STATUS:CANCELLED'], $stream);
+
+        $sequence = max(time(), $this->generate_sequence($appointment['update_datetime'] ?? null) + 1);
+
+        return preg_replace('/^SEQUENCE:\d+/m', 'SEQUENCE:' . $sequence, $stream);
+    }
+
+    /**
      * @throws DateInvalidTimeZoneException
      * @throws CalendarEventException
      * @throws Exception

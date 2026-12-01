@@ -258,6 +258,7 @@ class Notifications
                         $provider['email'],
                         $cancellation_reason,
                         $provider['timezone'],
+                        $this->CI->ics_file->get_cancel_stream($appointment, $service, $provider, $customer),
                     );
                 } catch (Throwable $e) {
                     $this->log_exception($e, 'appointment-deleted to provider', $appointment['id'] ?? null);

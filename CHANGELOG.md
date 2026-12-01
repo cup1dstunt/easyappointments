@@ -7,7 +7,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Added
 
-- LNU: Booking email to the provider (teacher) no longer offers changing or cancelling: the calendar file is sent as a read-only `METHOD:PUBLISH` entry (no organizer/attendees), so IServ and other clients can add it directly instead of showing a greyed-out "Accept"; the email has no "Reschedule / Cancel" link and a new text. Admin, secretary and customer emails are unchanged
+- LNU: Booking email to the provider (teacher) no longer offers changing or cancelling: the calendar file is sent as a read-only `METHOD:PUBLISH` entry (no organizer/attendees), so IServ and other clients can add it directly instead of showing a greyed-out "Accept"; the email has no "Reschedule / Cancel" link and a new text. Cancellation emails to the provider carry a `METHOD:CANCEL` calendar file that removes the entry again. Admin, secretary and customer emails are unchanged
 - LNU: Confirmation email shows the provider's email address below the name (label "Lehrkraft" in German) and offers the `{provider_email}` template variable
 - Generic Docker Compose setup for any Docker host in `deploy/docker` (named volumes, `.env.example`, optional local build) with a German guide, including the `docker pull` "invalid reference format" pitfall
 - LNU: Provider "Meeting Link" (Users > Providers): taken over by new appointments, available as `{meeting_link}` in the email templates and added to the .ics location and the Google Calendar button; option to hide the appointment details in the confirmation email
