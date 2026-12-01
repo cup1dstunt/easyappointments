@@ -51,6 +51,7 @@ $lang['appointment_link_title'] = 'Termin-Link';
 $lang['success'] = 'Erfolg.';
 $lang['appointment_added_to_your_plan'] = 'Ein neuer Termin ist zu Ihrer Planung hinzugefügt worden.';
 $lang['appointment_link_description'] = 'Sie können Änderungen durch Klicken auf den Termin-Link durchführen.';
+$lang['appointment_provider_info'] = 'Der Termin wurde für Sie gebucht. Über den Kalenderanhang können Sie ihn direkt in Ihren Kalender übernehmen.';
 $lang['appointment_locked'] = 'Änderungen unmöglich.';
 $lang['appointment_locked_message'] = 'Der Termin kann nicht weniger als {$limit} Stunden im Voraus geändert werden.';
 $lang['appointment_not_found'] = 'Termin nicht gefunden.';

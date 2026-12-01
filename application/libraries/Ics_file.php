@@ -54,14 +54,22 @@ class Ics_file
      * @param array $service Service data.
      * @param array $provider Provider data.
      * @param array $customer Customer data.
+     * @param bool $publish LNU: Create a read-only "publish" file (METHOD:PUBLISH, no organizer, attendees or e-mail
+     * alarms) for the provider (teacher). Calendar clients like IServ then offer to simply add the event to the
+     * calendar, instead of showing a greyed-out accept/decline for an invitation the user organized themselves.
      *
      * @return string Returns the contents of the ICS file.
      *
      * @throws CalendarEventException
      * @throws Exception
      */
-    public function get_stream(array $appointment, array $service, array $provider, array $customer): string
-    {
+    public function get_stream(
+        array $appointment,
+        array $service,
+        array $provider,
+        array $customer,
+        bool $publish = false,
+    ): string {
         $appointment_timezone = new DateTimeZone($provider['timezone']);
 
         $appointment_start = new DateTime($appointment['start_datetime'], $appointment_timezone);
@@ -124,66 +132,68 @@ class Ics_file
 
         $event->setDescription(implode("\\n", $description));
 
-        $attendee = new Attendee(new Formatter());
+        if (!$publish) {
+            $attendee = new Attendee(new Formatter());
 
-        if (isset($customer['email']) && !empty($customer['email'])) {
-            $attendee->setValue($customer['email']);
+            if (isset($customer['email']) && !empty($customer['email'])) {
+                $attendee->setValue($customer['email']);
+            }
+
+            // Add the event attendees.
+            $attendee->setName($customer['first_name'] . ' ' . $customer['last_name']);
+            $attendee
+                ->setCalendarUserType('INDIVIDUAL')
+                ->setRole('REQ-PARTICIPANT')
+                ->setParticipationStatus('NEEDS-ACTION')
+                ->setRsvp('TRUE');
+            $event->addAttendee($attendee);
+
+            $alarm = new CalendarAlarm();
+            $alarm_datetime = clone $appointment_start;
+            $alarm->setTrigger($alarm_datetime->modify('-15 minutes'));
+            $alarm->setSummary('Alarm notification');
+            $alarm->setDescription('This is an event reminder');
+            $alarm->setAction('EMAIL');
+            $alarm->addAttendee($attendee);
+            $event->addAlarm($alarm);
+
+            $alarm = new CalendarAlarm();
+            $alarm_datetime = clone $appointment_start;
+            $alarm->setTrigger($alarm_datetime->modify('-60 minutes'));
+            $alarm->setSummary('Alarm notification');
+            $alarm->setDescription('This is an event reminder');
+            $alarm->setAction('EMAIL');
+            $alarm->addAttendee($attendee);
+            $event->addAlarm($alarm);
+
+            $attendee = new Attendee(new Formatter());
+
+            if (isset($provider['email']) && !empty($provider['email'])) {
+                $attendee->setValue($provider['email']);
+            }
+
+            $attendee->setName($provider['first_name'] . ' ' . $provider['last_name']);
+            $attendee
+                ->setCalendarUserType('INDIVIDUAL')
+                ->setRole('REQ-PARTICIPANT')
+                ->setParticipationStatus('ACCEPTED')
+                ->setRsvp('FALSE');
+            $event->addAttendee($attendee);
+
+            // Set the organizer.
+            $organizer = new Organizer(new Formatter());
+
+            $organizer->setValue($provider['email'])->setName($provider['first_name'] . ' ' . $provider['last_name']);
+
+            $event->setOrganizer($organizer);
         }
-
-        // Add the event attendees.
-        $attendee->setName($customer['first_name'] . ' ' . $customer['last_name']);
-        $attendee
-            ->setCalendarUserType('INDIVIDUAL')
-            ->setRole('REQ-PARTICIPANT')
-            ->setParticipationStatus('NEEDS-ACTION')
-            ->setRsvp('TRUE');
-        $event->addAttendee($attendee);
-
-        $alarm = new CalendarAlarm();
-        $alarm_datetime = clone $appointment_start;
-        $alarm->setTrigger($alarm_datetime->modify('-15 minutes'));
-        $alarm->setSummary('Alarm notification');
-        $alarm->setDescription('This is an event reminder');
-        $alarm->setAction('EMAIL');
-        $alarm->addAttendee($attendee);
-        $event->addAlarm($alarm);
-
-        $alarm = new CalendarAlarm();
-        $alarm_datetime = clone $appointment_start;
-        $alarm->setTrigger($alarm_datetime->modify('-60 minutes'));
-        $alarm->setSummary('Alarm notification');
-        $alarm->setDescription('This is an event reminder');
-        $alarm->setAction('EMAIL');
-        $alarm->addAttendee($attendee);
-        $event->addAlarm($alarm);
-
-        $attendee = new Attendee(new Formatter());
-
-        if (isset($provider['email']) && !empty($provider['email'])) {
-            $attendee->setValue($provider['email']);
-        }
-
-        $attendee->setName($provider['first_name'] . ' ' . $provider['last_name']);
-        $attendee
-            ->setCalendarUserType('INDIVIDUAL')
-            ->setRole('REQ-PARTICIPANT')
-            ->setParticipationStatus('ACCEPTED')
-            ->setRsvp('FALSE');
-        $event->addAttendee($attendee);
-
-        // Set the organizer.
-        $organizer = new Organizer(new Formatter());
-
-        $organizer->setValue($provider['email'])->setName($provider['first_name'] . ' ' . $provider['last_name']);
-
-        $event->setOrganizer($organizer);
 
         // Setup calendar.
         $calendar = new Calendar();
 
         $calendar
             ->setProdId('-//EasyAppointments//Open Source Web Scheduler//EN')
-            ->setMethod('REQUEST')
+            ->setMethod($publish ? 'PUBLISH' : 'REQUEST')
             ->setTimezone(new DateTimeZone($provider['timezone']))
             ->addEvent($event);
 
@@ -193,6 +203,26 @@ class Ics_file
         $calendarExport->addCalendar($calendar);
 
         return $calendarExport->getStream();
+    }
+
+    /**
+     * LNU: Get a cancellation file (METHOD:CANCEL) for a removed appointment of a provider (teacher), so the entry that
+     * was added to their calendar from the booking email is removed again.
+     *
+     * It uses the same UID as the booking file and a higher SEQUENCE, as RFC 5546 requires for a cancellation.
+     *
+     * @throws CalendarEventException
+     * @throws Exception
+     */
+    public function get_cancel_stream(array $appointment, array $service, array $provider, array $customer): string
+    {
+        $stream = $this->get_stream($appointment, $service, $provider, $customer, true);
+
+        $stream = str_replace(['METHOD:PUBLISH', 'STATUS:CONFIRMED'], ['METHOD:CANCEL', 'STATUS:CANCELLED'], $stream);
+
+        $sequence = max(time(), $this->generate_sequence($appointment['update_datetime'] ?? null) + 1);
+
+        return preg_replace('/^SEQUENCE:\d+/m', 'SEQUENCE:' . $sequence, $stream);
     }
 
     /**
