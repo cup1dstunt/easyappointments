@@ -643,4 +643,13 @@ $lang['provider_meeting_link_hint'] = 'Link zum Online-Meeting-Raum dieses Anbie
 $lang['email_template_show_details'] = 'Termindetails unter dem Text anzeigen';
 $lang['email_template_show_details_hint'] = 'Wenn ausgeschaltet, enthält die Bestätigungsmail nur Ihren Text und den Button zum Ändern des Termins. Nutzen Sie die Variablen, um alles Nötige einzufügen. Gilt erst, sobald Sie einen eigenen Text eingetragen haben.';
 $lang['email_provider_label'] = 'Lehrkraft';
+$lang['day_overview'] = 'Tagesübersicht';
+$lang['day_overview_hint'] = 'Druckbare Übersicht aller Termine eines Tages, gruppiert nach Lehrkraft.';
+$lang['day_overview_teacher'] = 'Lehrkraft';
+$lang['day_overview_teachers'] = 'Lehrkräfte';
+$lang['day_overview_company'] = 'Betrieb / Ansprechperson';
+$lang['day_overview_contact'] = 'Kontakt';
+$lang['day_overview_print'] = 'Drucken';
+$lang['day_overview_page_per_teacher'] = 'Eine Lehrkraft pro Seite drucken';
+$lang['day_overview_empty'] = 'An diesem Tag sind keine Termine gebucht.';
 // End

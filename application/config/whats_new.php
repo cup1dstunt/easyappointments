@@ -14,6 +14,18 @@ $config['whats_new_compare_url'] =
 
 $config['whats_new'] = [
     [
+        'id' => '2026-12-01',
+        'date' => '2026-12-01',
+        'entries' => [
+            'en' => [
+                'New "Day overview" page in the menu: a printable overview of all appointments of one day, grouped by teacher.',
+            ],
+            'de' => [
+                'Neue Seite „Tagesübersicht“ im Menü: druckfähige Übersicht aller Termine eines Tages, gruppiert nach Lehrkraft.',
+            ],
+        ],
+    ],
+    [
         'id' => '2026-11-03',
         'date' => '2026-11-03',
         'entries' => [
