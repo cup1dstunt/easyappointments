@@ -99,7 +99,14 @@ class Login extends EA_Controller
                     $captcha = request('captcha');
                     $captcha_phrase = session('captcha_phrase');
 
-                    if (strtoupper($captcha_phrase) !== strtoupper($captcha)) {
+                    // A phrase is valid for a single attempt, so that one solved image cannot be replayed
+                    $this->session->unset_userdata('captcha_phrase');
+
+                    if (
+                        empty($captcha_phrase) ||
+                        empty($captcha) ||
+                        strtoupper($captcha_phrase) !== strtoupper($captcha)
+                    ) {
                         json_response([
                             'success' => false,
                             'captcha_verification' => false,
@@ -158,6 +165,8 @@ class Login extends EA_Controller
             $this->session->sess_regenerate(true); // Regenerate session ID and delete old session
 
             session($user_data); // Save data in the session.
+
+            session(['password_fingerprint' => $this->accounts->get_password_fingerprint($user_data['user_id'])]);
 
             log_message('info', 'Successful login for user: ' . $username . ' from IP: ' . $this->input->ip_address());
 

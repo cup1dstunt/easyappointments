@@ -608,7 +608,7 @@ class Google_sync
             'details' =>
                 (!empty($appointment['meeting_link']) ? lang('meeting_link') . ': ' . $appointment['meeting_link'] . "\n\n" : '') .
                 'View/Change Appointment: ' .
-                site_url('booking/reschedule/' . $appointment['hash']),
+                trusted_site_url('booking/reschedule/' . $appointment['hash']),
         ];
 
         // Build base query

@@ -400,9 +400,29 @@ $config['sess_regenerate_destroy'] = true;
 $config['cookie_prefix'] = '';
 $config['cookie_domain'] = '';
 $config['cookie_path'] = '/';
-$config['cookie_secure'] = strpos($config['base_url'], 'https') !== false;
 $config['cookie_httponly'] = true; // Prevent JavaScript access to cookies
-$config['cookie_samesite'] = 'Lax'; // CSRF protection for cookies
+
+// Cross-site request protection for the cookies. "Lax" keeps the cookies away from requests started by other sites,
+// which is what almost every installation wants.
+//
+// Change this to "None" only when the booking page is embedded in an iframe on another domain and it needs the
+// session there, for example to verify the image CAPTCHA. ALTCHA is verified without the session, so prefer it when
+// the booking page is embedded. "None" makes these cookies reachable from requests that other websites start, and
+// browsers reject such a cookie over a plain connection, so it implies HTTPS.
+$config['cookie_samesite'] = 'Lax';
+
+// Still honoured for the installations that declare the value in the root "config.php" file.
+if (defined('COOKIE_SAMESITE')) {
+    $config['cookie_samesite'] = COOKIE_SAMESITE;
+}
+
+// Browsers reject a "SameSite=None" cookie that is not also marked secure, so that choice implies HTTPS.
+$config['cookie_secure'] =
+    strpos($config['base_url'], 'https') !== false || strcasecmp($config['cookie_samesite'], 'None') === 0;
+
+// The session cookie is written by PHP itself, which reads the attribute from this INI setting. It has to be in place
+// before the session starts, and the session library is loaded later than this file.
+ini_set('session.cookie_samesite', $config['cookie_samesite']);
 
 /*
 |--------------------------------------------------------------------------
