@@ -36,6 +36,16 @@
                 </a>
             </li>
 
+            <?php $hidden = can('view', PRIV_APPOINTMENTS) ? '' : 'd-none'; ?>
+            <?php $active = $active_menu == 'day_overview' ? 'active' : ''; ?>
+            <li class="nav-item text-center <?= $active . $hidden ?>" style="min-width: 100px;">
+                <a href="<?= site_url('day_overview') ?>" class="nav-link text-white fw-light py-3 px-3"
+                   data-tippy-content="<?= lang('day_overview_hint') ?>">
+                    <i class="fas fa-print me-2"></i>
+                    <?= lang('day_overview') ?>
+                </a>
+            </li>
+
             <?php $hidden = can('view', PRIV_CUSTOMERS) ? '' : 'd-none'; ?>
             <?php $active = $active_menu == PRIV_CUSTOMERS ? 'active' : ''; ?>
             <li class="nav-item text-center <?= $active . $hidden ?>" style="min-width: 100px;">

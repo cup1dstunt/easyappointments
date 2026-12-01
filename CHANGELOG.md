@@ -7,6 +7,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Added
 
+- LNU: Backend page "Tagesübersicht" (`/day_overview`): printable overview of all appointments of one day, grouped by teacher (time, company, contact, service, notes), with date and teacher filter and an option to print one teacher per page
 - LNU: Teacher overview email: after the booking deadline (default: the day before the consultation day at 12:00, configurable under Settings > Business logic) every provider with appointments gets one email listing their day. Sent by `console send_teacher_overviews` (the Docker image runs it every 5 minutes, `TEACHER_OVERVIEW_INTERVAL`), or manually per day with a button in the business settings
 - LNU: Booking email to the provider (teacher) no longer offers changing or cancelling: the calendar file is sent as a read-only `METHOD:PUBLISH` entry (no organizer/attendees), so IServ and other clients can add it directly instead of showing a greyed-out "Accept"; the email has no "Reschedule / Cancel" link and a new text. Cancellation emails to the provider carry a `METHOD:CANCEL` calendar file that removes the entry again. Admin, secretary and customer emails are unchanged
 - LNU: Confirmation email shows the provider's email address below the name (label "Lehrkraft" in German) and offers the `{provider_email}` template variable
