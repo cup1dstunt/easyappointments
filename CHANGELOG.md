@@ -59,6 +59,7 @@ developers to maintain and readjust their custom modifications on the main proje
 ### Fixed
 
 - Security: updated `guzzlehttp/guzzle`, `guzzlehttp/psr7` and `phpseclib/phpseclib` (and their dependencies) to fix the advisories reported by `composer audit`
+- Security: backported upstream (Easy!Appointments develop) security fixes: authorization on customer/appointment/provider/user endpoints (incl. GHSA-wq27-j2pc-gvh4, GHSA-h5pc-xw83-f5q4), no credentials in the settings and user APIs, escaping and color/URL validation, links rooted at the configured base URL, CORS deny by default and a content security policy, SameSite cookies, POST-only settings saves and schema migration, current password required for account changes, CalDAV SSRF guard, constant-time appointment hash comparison, and ending other sessions on password change
 
 - LNU: "What's new" window no longer reappears on every page load or menu change; the release counts as seen as soon as it is shown (stored per user in the settings)
 - Release builds now ship only the Google Calendar service instead of every Google API service, keeping the download size small
